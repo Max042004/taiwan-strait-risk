@@ -16,8 +16,9 @@ class CollectorTests(unittest.TestCase):
     def test_yes_quote(self):
         slug = collect.SERIES["attack"][1]
         market = dict(slug=slug, active=True, outcomes='["Yes","No"]', clobTokenIds='["123","234"]', outcomePrices='["0.07","0.93"]', updatedAt="2026-01-01", endDate="2027-12-31T00:00:00Z")
+        market.update(description="by December 31, 2027, 11:59 PM ET", endDate="2028-01-01T04:59:00Z")
         self.assertEqual(collect.quote(market, slug)["price"], .07)
-        for key, value in (("active", False), ("slug", "wrong"), ("endDate", "2028-01-01"), ("outcomePrices", '["nan","0"]')):
+        for key, value in (("active", False), ("slug", "wrong"), ("description", "by January 1, 2028"), ("outcomePrices", '["nan","0"]')):
             with self.assertRaises(ValueError):
                 collect.quote({**market, key: value}, slug)
 

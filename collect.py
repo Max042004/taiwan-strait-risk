@@ -65,8 +65,11 @@ def quote(m, slug):
     if not token.isdigit() or not 0 <= price < 1 or i != 0:
         raise ValueError("Invalid YES quote")
     expires = "2027-06-30" if "june-30-2027" in slug else "2027-12-31"
-    if not m["endDate"].startswith(expires):
-        raise ValueError("Check resolution date")
+    # Resolution rules give the local deadline. Gamma's UTC endDate may fall on the next day.
+    deadline = datetime.fromisoformat(expires).strftime("%B %d, %Y")
+    if deadline not in m["description"]:
+        raise ValueError(f"Unexpected deadline in {slug}: {m['endDate']}")
+    print("Market", slug, "API close", m["endDate"], "last update", m["updatedAt"])
     return {"slug": slug, "asset": token, "price": price, "end": expires, "updated": m["updatedAt"]}
 
 
