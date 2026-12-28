@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132f37">
+<meta name="referrer" content="no-referrer">
+<title>台海風險觀測站 · Taiwan Strait Monitor</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<nav><div class="container row"><a class="brand" href="#"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><path d="M2 16h8l3-7 5 14 3-7h9"/></svg>台海風險觀測站</a><div class="links"><a href="#activity">海空</a><a href="#public">民生</a><a href="#notes">方法</a><a href="https://github.com/Max042004/taiwan-strait-risk">GitHub ↗</a></div></div></nav>
+<main class="container">
+<div class="row toolbar"><span id="stamp">正在讀取公開資料…</span><button id="refresh">↻ 更新資料</button></div>
+<p id="problem" role="status" hidden></p>
+<noscript>請開啟 JavaScript 以計算及顯示最新觀測。</noscript>
+<section class="hero">
+<div class="row"><div><span class="label">01　市場情境</span><h1>台海風險試算</h1></div><div class="tabs" id="horizon" aria-label="預測期間"><button data-days="7">7 天</button><button data-days="30" aria-pressed="true">30 天</button><button data-days="90">90 天</button><button data-days="365">1 年</button></div></div>
+<div class="split" id="cards"></div>
+<p class="fine" id="stream"></p>
+<p class="disclaimer">由市場報價按剩餘天數換算，未經實戰樣本校準。進攻與封鎖可能重疊，不可相加。缺報價或超出合約期限時不估算。發生緊急狀況請遵循官方警報。</p>
+</section>
+<section class="panel">
+<div class="row"><h2>各期間試算</h2><span class="tag" id="mode">待更新</span></div>
+<table><thead><tr><th>未來</th><th>奪取領土的進攻</th><th>本島封鎖</th></tr></thead><tbody id="forecast"></tbody></table>
+<details><summary>報價來源與自訂情境</summary>
+<p>點選「自訂情境」可編輯百分比。自訂值只在本頁使用，切回市場時會同步最近報價。</p>
+<div class="row"><label><input type="checkbox" id="simulate"> 自訂情境</label><button id="reset">使用最新市場資料</button></div>
+<table><thead><tr><th>合約到期日</th><th>進攻 %</th><th>封鎖 %</th></tr></thead><tbody id="contracts"></tbody></table>
+<div id="quoteTimes" class="muted"></div><p><a href="https://polymarket.com/event/will-china-invade-taiwan-by-june-30-2027">進攻 6 月 ↗</a>　<a href="https://polymarket.com/event/will-china-invade-taiwan-by-december-31-2027">進攻年底 ↗</a>　<a href="https://polymarket.com/event/will-china-blockade-taiwan-by-in-2026">封鎖 ↗</a></p>
+</details></section>
+<section id="activity" class="panel">
+<div class="row"><div><span class="label">02　國防部日報</span><h2>海空活動</h2></div><select id="days" aria-label="異常判讀基準"><option value="90">近 90 天基準</option><option selected value="180">近 180 天基準</option><option value="365">近 365 天基準</option></select></div>
+<p id="militaryStatus"></p>
+<div id="activityBody" hidden>
+<div class="row"><h3>近 13 週趨勢</h3><select id="metric" aria-label="趨勢指標"><option value="1">共機架次</option><option value="2">越線或進入所列空域</option><option value="3">共艦艘日</option><option value="4">公務船艘日</option></select></div>
+<div id="chart"></div><table><thead><tr><th>合計 / 基準</th><th>7 天</th><th>30 天</th><th>90 天</th></tr></thead><tbody id="windows"></tbody></table>
+<p class="muted">以先前 12 個等長區間的中位數比較。括號表示不足 12 期時的樣本數。艘日為每日艘數之和，越線等架次已包含在共機總數。</p>
+<details><summary>近日紀錄與完整 CSV</summary><table><thead><tr><th>日報連結</th><th>共機</th><th>越線等</th><th>共艦</th><th>公務船</th></tr></thead><tbody id="week"></tbody></table><button id="save">下載資料與異常判定 CSV</button></details>
+<details><summary>大型軍演與逐年回測</summary><div id="backtest"></div></details>
+</div></section>
+<section id="public"><span class="label">03　交叉查證</span><h2>交通、外交與經濟</h2><div id="sources"></div>
+<div class="panel"><h3>海巡署近期相關公告</h3><div id="coast"></div>
+<p class="muted">依標題關鍵字篩選，需閱讀原文確認。觀測指標不直接加減市場百分比。外館撤離、民船徵用、個別保單與取消原因尚無完整自動資料。</p>
+<details><summary>手動核對重大變化</summary>
+<p><a href="https://www.ait.org.tw/category/alert/">AIT 公告 ↗</a>　<a href="https://www.koryu.or.jp/safety/">日本台灣交流協會 ↗</a>　<a href="https://www.motc.gov.tw/ch/app/news_list/list?id=14">交通部 ↗</a></p>
+<div id="checks"><label><input type="checkbox"> 已確認外館撤人或商業運輸因安全問題縮減</label><label><input type="checkbox"> 已確認大規模徵用或戰爭險限縮</label><label><input type="checkbox"> 已出現強制攔阻、攻擊或官方緊急警報</label></div><p id="action"></p></details></div></section>
+<section class="panel" id="notes"><span class="label">04　方法與限制</span><h2>如何閱讀數據</h2>
+<p>進攻涵蓋為控制台灣實際管轄的有人居住領土而發動的軍事攻勢，包含外島。封鎖指實際以武力或威脅阻斷台灣本島主要港口或機場國際商業通行至少 24 小時。確切範圍以合約為準，兩者皆可能漏掉有限空襲。</p>
+<details open><summary>更新與失效條件</summary><p>GitHub Actions 每 15 分鐘排程抓取，實際時間可能延後。頁面每分鐘檢查新版本。有 WebSocket 報價時依最新買賣中點重算，價差超過 10 個百分點則捨棄該筆。市場快照超過 45 分鐘、過期或資料不完整時停止相應估算。民用來源失敗時保留上次數值並標示。日報通常每日更新，美元匯率以交易日為準。</p></details>
+<details><summary>模型、資料授權與參考文獻</summary>
+<p>各到期日的累積風險強度 H = −ln(1−p)，從今天的 H = 0 分段線性內插，再以 1−exp(−H) 換算。短期範圍固定到期價格，讓最初 30 天的每日強度為第一期之後剩餘天數每日強度的 0.5 倍或 2 倍，屬敏感度試算，非信賴區間。日期以台灣日曆日近似。市場報價不是經驗統計的開戰率。</p>
+<p>軍事活動依每日共機與共艦各自超過之前平均值加兩倍樣本標準差篩選。同步代表同日皆超標。這是活動異常指標，不能推論攻擊意圖。<a href="https://www.csis.org/analysis/signals-swarm-data-behind-chinas-maritime-gray-zone-campaign-near-taiwan">CSIS 研究</a>、<a href="https://gking.harvard.edu/files/improv.pdf">Beck 等（2000）</a>、<a href="https://gking.harvard.edu/files/toe-resp.pdf">樣本外驗證（2004）</a>。</p>
+<p>來源為 <a href="https://taiwanstraitwatch.org/data/">Taiwan Strait Watch</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）、<a href="https://www.mnd.gov.tw/newslist">中華民國國防部</a>與 Brown &amp; Lewis 的 Taiwan ADIZ Violations Database。擷取 2023 年起資料，據原公告把 2025/11/12 和 11/13 共艦空值修正為 0，另計算移動統計與異常旗標。公務船從 2025/2/4 起才有記錄。</p></details></section>
+<footer>公開資料研究工具　·　非官方預警系統　·　<a href="https://prepare.mnd.gov.tw/">全民安全指引</a>　·　<a href="./data.json">資料 JSON</a></footer></main></body></html>

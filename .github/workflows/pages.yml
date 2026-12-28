@@ -1,0 +1,54 @@
+name: Refresh and publish
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check model and data parsers
+        run: |
+          python3 -m unittest
+          node --test test*.mjs
+      - name: Prepare PDF reader on the temporary runner
+        run: |
+          if ! command -v pdftotext; then
+            sudo apt-get -qq update && sudo apt-get -qq install -y --no-install-recommends poppler-utils || echo '::warning::JWC PDF reader unavailable'
+          fi
+      - name: Retrieve the last successful observations
+        run: |
+          if curl --fail --silent --max-time 20 "https://max042004.github.io/taiwan-strait-risk/data.json?t=$GITHUB_RUN_ID" -o prior.tmp && python3 -c 'import json; assert isinstance(json.load(open("prior.tmp"))["sources"], dict)'; then
+            mv prior.tmp previous.json
+          fi
+      - name: Refresh public data
+        run: python3 collect.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+          retention-days: 1
+  publish:
+    needs: collect
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

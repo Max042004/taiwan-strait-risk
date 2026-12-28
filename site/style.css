@@ -1,0 +1,62 @@
+:root{--ink:#142e39;--sea:#006b67;--muted:#536d77;--line:#dce5e7;--mint:#96e0cb;--snow:#f2f6f6;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--snow);font:16px/1.65 system-ui,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.container{width:min(1040px,94%);margin:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+.row,.brand,.links,.tabs,.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.row{justify-content:space-between}
+nav .row{min-height:72px}
+.brand{font-weight:750;font-size:1.15rem;gap:9px}
+.links{gap:24px;font-size:14px}
+a{color:var(--sea);text-underline-offset:4px}
+nav a{text-decoration:none;color:var(--ink)}
+nav svg{color:var(--sea)}
+a:hover{text-decoration:underline}
+.toolbar{font-size:14px;color:var(--muted);padding:18px 0}
+button,select,input{font:inherit;color:inherit;border:1px solid #c5d4d7;background:white;border-radius:8px;padding:7px 12px}
+button,select,summary{cursor:pointer;font-size:14px;font-weight:600}
+button:hover,select:hover{border-color:var(--sea)}
+input[type=number]{max-width:6em;width:100%;padding:5px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:.025em}
+h2{font-size:1.42em}
+h3{font-size:1.03em}
+.hero,.panel,.tile{border:1px solid var(--line);background:white;padding:clamp(17px,3vw,32px);border-radius:18px;margin-bottom:18px}
+.hero{background:linear-gradient(124deg,#102d3b,#11464a);color:white;border:0}
+.label,.tag{font-weight:650;letter-spacing:.06em;font-size:13px;color:var(--sea)}
+.hero .label{color:var(--mint)}
+.tabs{padding:4px;gap:3px;background:#0d2831;border-radius:10px}
+.tabs button{border:0;background:none;color:#d0e2e4}
+.tabs button[aria-pressed=true]{background:var(--mint);color:#15363e}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.stat{background:#ffffff0b;border:1px solid #ffffff30;padding:18px 22px;border-radius:12px}
+.stat strong{display:block;font:600 clamp(36px,6.5vw,62px)/1.4 system-ui;letter-spacing:-.025em;color:var(--mint)}
+.stat:nth-child(2) strong{color:#ffcf93}
+.fine,.disclaimer,.stat small{font-size:14px;color:#c5dfe0}
+.disclaimer{margin-top:10px;padding-top:12px;border-top:1px solid #ffffff26}
+.tag{background:#e1f4ed;border-radius:6px;padding:4px 9px;letter-spacing:0}
+table{width:100%;border-collapse:collapse;margin:15px 0 20px;font-size:.96em}
+th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}
+th{background:#f2f6f6;color:#46606b;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eef8f4;color:#005752;font-weight:700}
+details{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
+summary{color:var(--sea);font-size:1em}
+details p,#notes p{margin-top:12px}
+details .row{margin:15px 0}
+.muted,small,footer{font-size:.88em;color:var(--muted)}
+#chart svg{display:block;width:100%}
+#militaryStatus,#problem,#action{margin:16px 0;padding:14px 18px;background:#e6f4f1;border-radius:9px}
+#problem,.warn{color:#8c4c07!important;background:#fff1d8!important}
+#public{margin-top:28px}
+#sources{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:14px 0}
+.tile{margin:0;padding:19px;border-radius:13px}
+.tile strong{display:block;margin:7px 0;font-size:1.35em}
+.tile small{display:block;margin-top:4px}
+.tile a{text-decoration:none;font-weight:650}
+#coast a,#checks label{display:block;padding:8px 0}
+#checks{margin-top:12px}
+footer{padding:6px 0 40px}
+@media(max-width:700px){
+body{font-size:15px}.container{width:94%}nav .row{padding:14px 0;gap:10px}.links{gap:15px}.toolbar{font-size:12px;gap:5px}.split{gap:8px}.stat{padding:12px}.stat strong{font-size:clamp(26px,8vw,38px)}.stat small,.fine{font-size:12px}.tabs button{padding:7px 11px}td,th{padding:9px 4px;font-size:.86em}#sources{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px}.tile strong{font-size:1.03em}.tile small{font-size:12px}.row{gap:8px}.label{font-size:12px}select{max-width:160px}h2{font-size:1.25em}}
+@media(max-width:400px){.tabs button{padding:6px 8px}.hero,.panel{padding:14px}.stat{padding:9px}.stat h3{font-size:.94em}.toolbar button{font-size:12px;padding:6px}.brand{font-size:1rem}}
