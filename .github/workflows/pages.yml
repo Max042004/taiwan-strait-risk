@@ -34,6 +34,9 @@ jobs:
           fi
       - name: Refresh public data
         run: python3 collect.py
+      - name: Check live market books on code changes
+        if: github.event_name == 'push'
+        run: node probe.mjs || echo '::warning::Live stream unavailable, check snapshot prices'
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

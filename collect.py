@@ -5,6 +5,7 @@ from html import unescape
 import json
 from pathlib import Path
 import re
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 TW = timezone(timedelta(hours=8))
@@ -12,10 +13,8 @@ US = "https://cadataapi.state.gov/api/TravelAdvisories"
 JP = "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_008.html"
 COAST = "https://www.cga.gov.tw/GipOpen/wSite/lp?ctNode=650&mp=9997"
 GAMMA = "https://gamma-api.polymarket.com/"
-SERIES = {
-    "attack": ["will-china-invade-taiwan-by-june-30-2027", "will-china-invade-taiwan-by-december-31-2027"],
-    "blockade": ["will-china-blockade-taiwan-by-june-30-2027", "will-china-blockade-taiwan-by-december-31-2027"]
-}
+DEADLINES = {"june-30-2027": "2027-06-30", "december-31-2027": "2027-12-31"}
+SERIES = {"attack": "invade", "blockade": "blockade"}
 
 
 def get(url):
@@ -64,27 +63,38 @@ def quote(m, slug):
     price = float(as_list(m["outcomePrices"])[i])
     if not token.isdigit() or not 0 <= price < 1 or i != 0:
         raise ValueError("Invalid YES quote")
-    expires = "2027-06-30" if "june-30-2027" in slug else "2027-12-31"
+    expires = DEADLINES[slug.split("-by-")[-1]]
     # Resolution rules give the local deadline. Gamma's UTC endDate may fall on the next day.
     deadline = datetime.fromisoformat(expires).strftime("%B %d, %Y")
     if deadline not in m["description"]:
         raise ValueError(f"Unexpected deadline in {slug}: {m['endDate']}")
-    print("Market", slug, "API close", m["endDate"], "last update", m["updatedAt"])
+    datetime.fromisoformat(m["updatedAt"].replace("Z", "+00:00"))
     return {"slug": slug, "asset": token, "price": price, "end": expires, "updated": m["updatedAt"]}
 
 
 def market(series):
     def fetch(slug):
         return quote(json.loads(get(GAMMA + "markets/slug/" + slug)), slug)
+    today = datetime.now(TW).date().isoformat()
+    slugs = [f"will-china-{SERIES[series]}-taiwan-by-{suffix}" for suffix, day in DEADLINES.items() if day > today]
     with ThreadPoolExecutor(max_workers=2) as pool:
-        return list(pool.map(fetch, SERIES[series]))
+        return list(pool.map(fetch, slugs))
+
+
+def fetch_retry(func):
+    try:
+        return func()
+    except (TimeoutError, URLError) as exc:
+        if not isinstance(getattr(exc, "reason", exc), TimeoutError):
+            raise
+        return func()
 
 
 def collect(sources, previous, now):
     def run(pair):
         name, func = pair
         try:
-            value = func()
+            value = fetch_retry(func)
             if value is None or value == []:
                 raise ValueError("Empty response")
             json.dumps(value, allow_nan=False)

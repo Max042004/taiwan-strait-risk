@@ -13,8 +13,16 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(data["sample"], {"ok": False, "at": "2026-01-01", "value": [2]})
         self.assertEqual(data["new"]["at"], now.isoformat())
 
+    def test_timeout_retry_is_bounded(self):
+        with patch("collect.us", side_effect=[collect.URLError(TimeoutError()), 1]) as get:
+            self.assertEqual(collect.fetch_retry(get), 1)
+        with patch("collect.us", side_effect=TimeoutError()) as get:
+            with self.assertRaises(TimeoutError):
+                collect.fetch_retry(get)
+            self.assertEqual(get.call_count, 2)
+
     def test_yes_quote(self):
-        slug = collect.SERIES["attack"][1]
+        slug = "will-china-invade-taiwan-by-december-31-2027"
         market = dict(slug=slug, active=True, outcomes='["Yes","No"]', clobTokenIds='["123","234"]', outcomePrices='["0.07","0.93"]', updatedAt="2026-01-01", endDate="2027-12-31T00:00:00Z")
         market.update(description="by December 31, 2027, 11:59 PM ET", endDate="2028-01-01T04:59:00Z")
         self.assertEqual(collect.quote(market, slug)["price"], .07)

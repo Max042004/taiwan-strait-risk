@@ -13,9 +13,9 @@ const custom=()=>$('simulate').checked;
 const fields=()=>[...$('contracts').querySelectorAll('input')];
 $('contracts').innerHTML=ends.map((end,i)=>tr(end,...kinds.map((k,j)=>'<input aria-label="'+end+names[j]+'百分比" id="'+k+i+'" type="number" min="0" max="99.99" step="0.01" disabled>'))).join('');
 function price(k,i){
- const m=sources[k]?.value?.[i],q=live.get(m?.asset);
- if(connected&&q&&Date.now()-q.at<snapMinutes*60000)return q.p;
- return active(sources[k],snapMinutes)?m?.price??null:null;
+ const m=sources[k]?.value?.find(x=>x.end===ends[i]),q=live.get(m?.asset);
+ if(connected&&q&&Date.now()-q.at<snapMinutes*60000&&q.at>=Date.parse(m.updated))return q.p;
+ return active(sources[k],snapMinutes)&&active({ok:true,at:m?.updated,value:m?.price},snapMinutes)?m.price:null;
 }
 function curve(k){
  const points=[];
@@ -41,9 +41,9 @@ function forecast(){
  const available=curves.filter(c=>c.length).length;
  $('mode').textContent=custom()?'自訂情境':available===2?'市場換算':available?'部分報價缺失':'無有效報價';
  $('mode').classList.toggle('warn',custom()||available<2);
- const stream=connected&&lastQuote?'訂單簿更新 '+fmt(lastQuote):'定時市場快照';
+ const stream=connected&&live.size&&lastQuote&&Date.now()-lastQuote<snapMinutes*60000?'訂單簿更新 '+fmt(lastQuote)+'，未更新合約使用定時快照':'定時市場快照';
  $('stream').textContent=custom()?'自訂試算中，非市場報價':available?stream+'　·　基準日 '+today():'市場資料暫不可用，可在下方輸入自訂情境。';
- $('quoteTimes').textContent=kinds.map((k,j)=>names[j]+'抓取 '+fmt(sources[k]?.at)+(sources[k]?.ok?'':'（取用失敗）')).join('　');
+ $('quoteTimes').textContent=kinds.map((k,j)=>names[j]+'抓取 '+fmt(sources[k]?.at)+(sources[k]?.ok?'':'（取用失敗）')+'，市場更新 '+(sources[k]?.value?.map(m=>fmt(m.updated)).join(' / ')||'—')).join('　');
 }
 function startStream(){
  const assets=kinds.flatMap(k=>sources[k]?.value?.filter(m=>m.end>today()).map(m=>m.asset)??[]);
@@ -65,7 +65,8 @@ function startStream(){
        const p=midpoint(book);
        if(p===null)live.delete(book.asset_id);
        else live.set(book.asset_id,{at:stamp,p});
-       lastQuote=stamp;change=true;
+       if(p!==null)lastQuote=Math.max(lastQuote,stamp);
+       change=true;
      }
    }
    if(change)forecast();
